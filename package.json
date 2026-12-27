@@ -1,0 +1,47 @@
+{
+  "name": "photo-ready",
+  "version": "0.1.0",
+  "description": "Make any phone photo ready to upload: opens HEIC, turns it upright, makes it smaller and removes the location.",
+  "keywords": [
+    "photo",
+    "image",
+    "upload",
+    "heic",
+    "compress",
+    "resize",
+    "exif",
+    "gps",
+    "privacy",
+    "browser"
+  ],
+  "license": "MIT",
+  "author": "Md. Naimur Rahman",
+  "type": "module",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.js"
+  },
+  "types": "./index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "heic-to": "^1.6.7"
+  },
+  "devDependencies": {
+    "browser-image-compression": "^2.0.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  },
+  "homepage": "https://github.com/Md-Nrahman/photo-ready#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Md-Nrahman/photo-ready.git"
+  }
+}

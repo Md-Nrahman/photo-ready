@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>photo-ready demo</title>
+<style>
+  :root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; }
+  body { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { margin: 0; }
+  label.pick { display: block; margin: 1.5rem 0; padding: 2rem 1rem; border: 2px dashed; border-radius: 12px; text-align: center; font-weight: 600; cursor: pointer; }
+  label.pick:focus-within { outline: 3px solid Highlight; }
+  .pick input { position: absolute; opacity: 0; }
+  article { margin: 1.5rem 0; }
+  img { display: block; max-width: 100%; max-height: 60vh; border-radius: 8px; }
+  p { margin: .5rem 0; overflow-wrap: anywhere; }
+</style>
+<script type="importmap">
+{ "imports": { "heic-to/csp": "https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/csp/heic-to.js" } }
+</script>
+</head>
+<body>
+<h1>photo-ready</h1>
+<p>Choose photos from your phone. They come out upright, smaller and without their location. They never leave your device.</p>
+<label class="pick">Choose photos<input type="file" multiple></label>
+<p><label>Largest size: <select><option value="300000">300 KB</option><option value="1000000" selected>1 MB</option><option value="Infinity">No limit</option></select></label></p>
+<main aria-live="polite"></main>
+<p><a href="https://github.com/Md-Nrahman/photo-ready">How to use it in your website</a></p>
+<script type="module">
+  import { preparePhoto } from '../index.js';
+
+  const size = (bytes) => (bytes < 1e6 ? `${Math.round(bytes / 1e3)} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
+  const input = document.querySelector('input');
+
+  input.addEventListener('change', () => {
+    document.querySelector('main').replaceChildren();
+    for (const photo of input.files) show(photo);
+    input.value = '';
+  });
+
+  async function show(photo) {
+    const article = document.createElement('article');
+    const text = document.createElement('p');
+    text.textContent = `${photo.name}: working…`;
+    article.append(text);
+    document.querySelector('main').append(article);
+    try {
+      const { file, width, height } = await preparePhoto(photo, { maxBytes: Number(document.querySelector('select').value) });
+      const image = new Image();
+      image.alt = '';
+      image.src = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = image.src;
+      link.download = file.name;
+      link.textContent = 'Save';
+      text.textContent = `${photo.name} (${size(photo.size)}) → ${file.name} (${size(file.size)}, ${width} × ${height}) `;
+      text.append(link);
+      article.append(image);
+    } catch (error) {
+      text.textContent = `${photo.name}: ${error.message} (${error.code ?? error.name})`;
+    }
+  }
+</script>
+</body>
+</html>
