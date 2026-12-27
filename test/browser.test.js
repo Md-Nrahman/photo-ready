@@ -182,3 +182,39 @@ describe('firefox with resistFingerprinting', () => {
     }
   });
 });
+
+describe('webkit with the canvas limit of an iPhone', () => {
+  it('never returns an empty picture for a 48 megapixel photo', async () => {
+    const server = await serve();
+    const browser = await browsers.webkit();
+    try {
+      const page = await browser.newPage();
+      await page.goto(server.address);
+      await page.evaluate(tools);
+      const results = await page.evaluate(async () => {
+        const { preparePhoto } = await import('/photo-ready.js');
+        const photo = await withExif(await makeImage(8064, 6048), 6);
+        // On an iPhone, drawing on a canvas above the limit does nothing, without any error.
+        let ignored = 0;
+        for (const name of ['drawImage', 'fillRect']) {
+          const original = CanvasRenderingContext2D.prototype[name];
+          CanvasRenderingContext2D.prototype[name] = function (...args) {
+            if (this.canvas.width * this.canvas.height > 16_777_216) ignored++;
+            else original.apply(this, args);
+          };
+        }
+        const all = [];
+        for (const options of [{}, { maxEdge: 8064 }]) {
+          const { file, width, height } = await preparePhoto(photo, options);
+          all.push([(await look(file)).colors, width < height, width * height <= 16_777_216, width * height > 4_000_000]);
+        }
+        return [...all, ignored > 0];
+      });
+      const good = ['blue red yellow green', true, true, true];
+      assert.deepEqual(results, [good, good, true]);
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});

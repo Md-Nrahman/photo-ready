@@ -81,6 +81,7 @@ await preparePhoto(photo, { heic: (blob) => myConverter(blob) });
 ## Good to know
 
 - It runs in browsers only, but importing it on a server is safe.
+- It's tested in Chrome, Firefox and WebKit, the engine of Safari, including the canvas limit of iPhones. It hasn't been tried on a real iPhone yet, so [reports](https://github.com/Md-Nrahman/photo-ready/issues) are welcome.
 - Photos are handled one at a time, even if you call it for many at once, because several large photos can crash the tab on a phone.
 - Of an animated image, only the first picture is kept.
 - Removing the location in the browser protects your users, but someone can still send a file to your server directly. Always check uploads there too.
